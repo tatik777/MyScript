@@ -1,0 +1,29 @@
+local WHITELIST_URL = "https://raw.githubusercontent.com/tatik777/FrutyHubCheck/main/whitelist.txt"
+
+local Players = game:GetService("Players")
+local RbxAnalyticsService = game:GetService("RbxAnalyticsService")
+local LocalPlayer = Players.LocalPlayer
+
+-- 1. Проверка белого списка
+local clientId = RbxAnalyticsService:GetClientId()
+local success, whitelistData = pcall(function()
+    return game:HttpGet(WHITELIST_URL)
+end)
+
+if not success or not whitelistData then
+    LocalPlayer:Kick("\n[FrutyHub]\nОшибка подключения к серверу.\nConnection error.")
+    return
+end
+
+if not string.find(whitelistData, clientId, 1, true) then
+    if setclipboard then
+        pcall(setclipboard, clientId)
+    end
+    LocalPlayer:Kick("\n[FrutyHub]\nВас нет в белом списке! Ваш ID скопирован в буфер обмена.\nYou are not whitelisted! Your ID has been copied to clipboard.")
+    return
+end
+
+-- 2. Скрытый пароль и запуск основного FrutyHub
+getgenv().FrutyHub_Authorized = string.char(70,82,85,84,89,95,55,55,55)
+local mainUrl = "https://raw.githubusercontent.com/tatik777/MyScript/main/FrutyHub333.lua"
+loadstring(game:HttpGet(mainUrl))()
